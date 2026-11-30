@@ -1,5 +1,68 @@
 
 
+stack_subject_table <- function(){
+  
+  file_list <- list.files(
+    path = file.path("data", "out", "subject"),
+    pattern = "\\.csv$",
+    full.names = TRUE
+  )
+  
+  df <- map_dfr(file_list, \(f) {
+    temp <- read_csv(f, show_col_types = F, name_repair = "minimal") |>
+      select(-1) %>% 
+      mutate(
+        subject_id = as.character(subject_id)
+      )
+    
+    if (!"dbgap_subject_id" %in% names(temp)){
+      temp <- temp %>% mutate(dbgap_subject_id = "")
+    }
+    else {
+      temp <- temp %>% mutate(dbgap_subject_id = as.character(dbgap_subject_id))
+    }
+    temp
+  }
+  )
+  
+  return(df)
+}
+
+download_subject_table <- function(df.invt){
+  
+  list_subjects <-  df.invt %>%
+    select(workspace_namespace, workspace_name) %>%
+    unique()
+  
+  for (i in 1:nrow(list_subjects)) {
+    
+    ws_n <- list_subjects$workspace_name[i]
+    ws_ns <- list_subjects$workspace_namespace[i]
+    
+    temp <- avtable("subject", namespace=ws_ns, name=ws_n) %>% 
+      mutate(
+        workspace_namespace = ws_ns,
+        workspace_name = ws_n
+      )
+    
+    
+    write.csv(
+      temp,
+      file.path(
+        "data",
+        "out",
+        "subject",
+        paste0(
+          ws_ns,
+          "_",
+          ws_n,
+          ".csv"
+        )
+      )
+    )
+  }
+}
+
 download_domain <- function(domain_str){
   
   df.domain.invnt <- avtable("phenotype_inventory") %>% 
@@ -46,7 +109,7 @@ download_domain <- function(domain_str){
           .default = col_guess()
         )
       ),
-      .id = "file_name"
+      .id = "study_id"
     )
   
   df.total %>% 
@@ -69,13 +132,11 @@ display_float_plots <- function(vars.float, df){
     for (col in vars.float){
       p <- df %>% 
         filter(!is.na(.data[[col]])) %>%
-        ggplot(aes(y=.data[[col]], x=file_name, group=file_name)) +
+        ggplot(aes(y=.data[[col]], x=study_id, group=study_id, color=study_nickname)) +
         geom_violin() +
         labs(title=col) +
         theme(
-          axis.title.x = element_blank(),
-          axis.text.x = element_blank(),
-          axis.ticks.x = element_blank()
+          axis.text.x = element_text(angle = 45, hjust = 1)
         )
       
       print(p)
@@ -93,7 +154,7 @@ display_enumeration_plots <- function(vars.enumeration, df){
         mutate(
           "{col}" := factor(.data[[col]])
         ) %>%
-        ggplot(aes(x = file_name, fill = .data[[col]])) +
+        ggplot(aes(x = study_id, fill = .data[[col]])) +
         geom_bar(position = "fill") +
         scale_y_continuous(labels = scales::percent) +
         labs(
@@ -103,9 +164,7 @@ display_enumeration_plots <- function(vars.enumeration, df){
           title=col
         ) +
         theme(
-          axis.title.x = element_blank(),
-          axis.text.x = element_blank(),
-          axis.ticks.x = element_blank()
+          axis.text.x = element_text(angle = 45, hjust = 1)
         )
       
       print(p)
@@ -134,7 +193,7 @@ display_missingness <- function(vars.enumeration, vars.float, df){
         mutate(
           "{col}" := factor(.data[[col]])
         ) %>%
-        ggplot(aes(x = file_name, fill = .data[[col]])) +
+        ggplot(aes(x = study_id, fill = .data[[col]])) +
         geom_bar(position = "fill") +
         scale_y_continuous(labels = scales::percent) +
         labs(
@@ -144,9 +203,7 @@ display_missingness <- function(vars.enumeration, vars.float, df){
           title=col
         ) +
         theme(
-          axis.title.x = element_blank(),
-          axis.text.x = element_blank(),
-          axis.ticks.x = element_blank()
+          axis.text.x = element_text(angle = 45, hjust = 1)
         )
       
       print(p)

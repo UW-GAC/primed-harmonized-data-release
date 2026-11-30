@@ -13,6 +13,9 @@ library(forcats)
 library(dplyr)
 library(tidyr)
 library(ggplot2)
+library(purrr)
+library(readr)
+library(stringr)
 source("utils/helpers.R")
 ```
 
@@ -36,12 +39,40 @@ df.data_type <- df.json$tables %>%
     )
   ) %>%
   unnest(cols=columns)
+
+df.subject <- stack_subject_table() %>% 
+  mutate(
+    study_id = paste0(study_nickname, "_", consent_code)
+  )
+
 ```
 
 ### Blood pressure
 
 ```{r prep data}
 df.blood_pressure <- read.csv("data/out/stacked_tables/cmqt_blood_pressure.csv")
+
+df.blood_pressure <- df.blood_pressure %>% 
+  mutate(
+    workspace_name = str_remove(file_name, "_[[:alnum:]]+\\.tsv$")
+    ) %>% 
+  left_join(
+    df.subject,
+    by=c("subject_id", "workspace_name"),
+    relationship="many-to-one"
+  )
+
+# Make sure no rows failed the join
+assertthat::assert_that(df.blood_pressure %>% filter(is.na(workspace_name)) %>% nrow() == 0)
+
+df.qa <- df.blood_pressure %>% 
+  select(study_id, file_name) %>%
+  unique() %>%
+  group_by(study_id) %>% 
+  count()
+
+# Make sure there's only one file name per each study id
+assertthat::assert_that(df.qa %>% filter(n>1) %>% nrow() == 0)
 
 df.blood_pressure.data_type <- df.data_type %>% 
   filter(table == "cmqt_blood_pressure")
@@ -53,6 +84,12 @@ vars.float <- df.blood_pressure.data_type %>%
 vars.enumeration <- df.blood_pressure.data_type %>%
   filter(data_type == "enumeration") %>%
   pull(column)
+```
+
+#### Missingness review
+
+```{r}
+# dataset, number of rows, unique number of subjects, <variable1>, <variable2>, etc
 ```
 
 #### Float variables
@@ -92,7 +129,30 @@ To be implemented in next iteration.
 ### Glycemic
 
 ```{r prep data glycemic}
-df.glycemic <- read.csv("data/out/stacked_tables/cmqt_glycemic.csv")
+df.glycemic <- read.csv("data/out/stacked_tables/cmqt_glycemic.csv") %>% 
+  mutate(subject_id = as.character(subject_id))
+
+df.glycemic <- df.glycemic %>% 
+  mutate(
+    workspace_name = str_remove(file_name, "_[[:alnum:]]+\\.tsv$")
+    ) %>% 
+  left_join(
+    df.subject,
+    by=c("subject_id", "workspace_name"),
+    relationship="many-to-one"
+  )
+
+# Make sure no rows failed the join
+assertthat::assert_that(df.glycemic %>% filter(is.na(workspace_name)) %>% nrow() == 0)
+
+df.qa <- df.glycemic %>% 
+  select(study_id, file_name) %>%
+  unique() %>%
+  group_by(study_id) %>% 
+  count()
+
+# Make sure there's only one file name per each study id
+assertthat::assert_that(df.qa %>% filter(n>1) %>% nrow() == 0)
 
 df.glycemic.data_type <- df.data_type %>% 
   filter(table == "cmqt_glycemic")

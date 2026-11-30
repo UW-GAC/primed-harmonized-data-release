@@ -17,10 +17,14 @@ df.invt <- avtable("phenotype_inventory")
 list.domains <- df.invt %>% pull(domain) %>% unique()
 
 # Get all stacked tables
-for (domain_str in list.domains[7:10]){
+for (domain_str in list.domains){
   print(domain_str)
   download_domain(domain_str=domain_str)
 }
+
+download_subject_table(df.invt)
+
+df.subject <- stack_subject_table()
 
 # todo: might want to force age_at_obs to numeric type
 
