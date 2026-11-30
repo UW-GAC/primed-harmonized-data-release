@@ -50,7 +50,7 @@ df.subject <- stack_subject_table() %>%
 
 ```
 
-### Blood pressure {.tabset}
+### Blood pressure
 
 ```{r prep blood pressure data, include=FALSE}
 df.blood_pressure <- read.csv("data/out/stacked_tables/cmqt_blood_pressure.csv")
@@ -129,7 +129,7 @@ display_missingness(
 
 To be implemented in next iteration.
 
-### Glycemic {.tabset}
+### Glycemic
 
 ```{r prep data glycemic, include=FALSE}
 df.glycemic <- read.csv("data/out/stacked_tables/cmqt_glycemic.csv") %>% 
