@@ -132,11 +132,12 @@ display_float_plots <- function(vars.float, df){
     for (col in vars.float){
       p <- df %>% 
         filter(!is.na(.data[[col]])) %>%
-        ggplot(aes(y=.data[[col]], x=study_id, group=study_id, color=study_nickname)) +
+        ggplot(aes(y=.data[[col]], x=study_id, group=study_id, fill=study_nickname)) +
         geom_violin() +
         labs(title=col) +
         theme(
-          axis.text.x = element_text(angle = 45, hjust = 1)
+          axis.text.x = element_text(angle = 45, hjust = 1),
+          legend.position = "none"
         )
       
       print(p)
