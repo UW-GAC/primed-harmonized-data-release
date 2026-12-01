@@ -1,0 +1,124 @@
+
+### `r dataset_name`
+
+```{r, include=FALSE}
+df.temp <- read.csv(
+  file.path(
+    "data/out/stacked_tables",
+    paste0(data_file_name, ".csv")
+    )
+  )
+
+df.temp <- df.temp %>% 
+  mutate(
+    workspace_name = str_remove(file_name, "_[[:alnum:]]+\\.tsv$"),
+    subject_id = as.character(subject_id)
+    ) %>%
+  left_join(
+    df.subject %>% 
+      mutate(
+        subject_id = as.character(subject_id)
+      ),
+    by=c("subject_id", "workspace_name"),
+    relationship="many-to-one"
+  )
+
+# Make sure no rows failed the join
+assertthat::assert_that(df.temp %>% filter(is.na(workspace_name)) %>% nrow() == 0)
+
+df.qa <- df.temp %>% 
+  select(study_id, file_name) %>%
+  unique() %>%
+  group_by(study_id) %>% 
+  count()
+
+# Make sure there's only one file name per each study id
+assertthat::assert_that(df.qa %>% filter(n>1) %>% nrow() == 0)
+
+df.temp.data_type <- df.data_type %>% 
+  filter(table == data_file_name)
+
+vars.float <- df.temp.data_type %>% 
+  filter(data_type == "float") %>% 
+  pull(column)
+
+vars.enumeration <- df.temp.data_type %>%
+  filter(data_type == "enumeration") %>%
+  pull(column)
+
+vars.total <- c(vars.float, vars.enumeration)
+```
+
+```{r}
+
+df.temp.data_type %>%
+  select(
+    column,
+    data_type,
+    required,
+    description,
+    min,
+    max,
+    enumerations, 
+    notes
+    ) %>%
+  mutate(across(everything(), ~ replace_na(as.character(.x), ""))) %>%
+  mutate(across(everything(), ~ gsub("NULL", "", .x))) %>%
+  # mutate(url = paste0("[URL](", url, ")")) %>% 
+  knitr::kable(
+    caption=paste0("Data model for ", data_file_name)
+  )
+
+```
+
+#### Missingness review
+
+```{r}
+df.temp %>% 
+  group_by(study_id) %>% 
+  summarize(
+    N = n(),
+    `Unique # of subjects` = length(unique(subject_id)),
+    across(
+      all_of(vars.total),
+      ~ sum(!is.na(.x))
+      )
+  ) %>% 
+  knitr::kable(
+    caption="Count of non-missing values"
+  )
+```
+
+#### Float variables
+
+```{r}
+display_float_plots(
+  vars.float=vars.float,
+  df=df.temp
+)
+```
+
+`r float_message`
+
+#### Enumeration variables
+
+```{r}
+display_enumeration_plots(
+  vars.enumeration=vars.enumeration,
+  df=df.temp
+)
+```
+
+#### Missingness check
+
+```{r}
+display_missingness(
+  vars.enumeration=vars.enumeration,
+  vars.float=vars.float,
+  df=df.temp
+)
+```
+
+#### Domain-specific checks
+
+To be implemented in next iteration.

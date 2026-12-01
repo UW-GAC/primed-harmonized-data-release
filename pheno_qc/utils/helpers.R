@@ -150,8 +150,11 @@ display_float_plots <- function(vars.float, df){
 display_enumeration_plots <- function(vars.enumeration, df){
   if (length(vars.enumeration) != 0){
     for (col in vars.enumeration){
-      p <- df %>% 
-        filter(!is.na(.data[[col]])) %>%
+
+      df.temp <- df %>% 
+        filter(!is.na(.data[[col]]))
+
+      p <- df.temp %>% 
         mutate(
           "{col}" := factor(.data[[col]])
         ) %>%
@@ -170,6 +173,21 @@ display_enumeration_plots <- function(vars.enumeration, df){
           legend.justification = "center"
         )
       
+      tab <- df.temp %>% 
+        select(study_id, all_of(col)) %>%
+        group_by(study_id, across(all_of(col))) %>% 
+        count() %>% 
+        pivot_wider(
+          id_cols=study_id,
+          names_from=all_of(col),
+          values_from=n
+          ) %>%
+        knitr::kable(
+          caption=paste0("Counts of values for ", col)
+        )
+      
+      
+      print(tab)
       print(p)
     }
   } else{
