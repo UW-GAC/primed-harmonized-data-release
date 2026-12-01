@@ -34,7 +34,7 @@ bucket_path.html <- file.path(
     name="PRIMED_ANALYSIS_pheno-release-prep"
     ),
   "pheno_qc",
-  "qc_checks.html"
+  "20261130_qc_checks.html"
   )
 
 avcopy("qc_checks.html", bucket_path.html)
