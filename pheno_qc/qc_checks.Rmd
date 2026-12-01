@@ -89,7 +89,14 @@ df.data_type <- df.json$tables %>%
           )
     )
   ) %>%
-  unnest(cols=columns)
+  unnest(cols=columns) %>% 
+  filter(
+    !column %in% c(
+      "ldl_emerge_1",
+      "cad_emerge_1",
+      "cad_emerge_mod_1"
+      ) 
+  )
 
 df.subject <- stack_subject_table() %>% 
   mutate(
@@ -100,19 +107,44 @@ df.subject <- stack_subject_table() %>%
 
 ```{r init datasets}
 list.datasets <- list(
-  # list(
-  #   "dataset_name"="Blood pressure",
-  #   "data_file_name"="cmqt_blood_pressure",
-  #   "float_message"="Note that one dataset (PRIMED_CHS_DBGAP_PHS000287_V7_P1_DS-CVD-MDS_42905ed075a4b6ea.tsv) has only one data point, so it was not displayed in these plots."
-  # ),
-  # list(
-  #   "dataset_name"="Glycemic",
-  #   "data_file_name"="cmqt_glycemic",
-  #   "float_message"=""
-  # ),
+  list(
+    "dataset_name"="Blood pressure",
+    "data_file_name"="cmqt_blood_pressure",
+    "float_message"="Note that one dataset (PRIMED_CHS_DBGAP_PHS000287_V7_P1_DS-CVD-MDS_42905ed075a4b6ea.tsv) has only one data point, so it was not displayed in these plots."
+  ),
+  list(
+    "dataset_name"="Glycemic",
+    "data_file_name"="cmqt_glycemic",
+    "float_message"=""
+  ),
+  list(
+    "dataset_name"="Lipids",
+    "data_file_name"="cmqt_lipids",
+    "float_message"=""
+  ),
   list(
     "dataset_name"="CVD CAD",
     "data_file_name"="cvd_cad",
+    "float_message"=""
+  ),
+  list(
+    "dataset_name"="Kidney function",
+    "data_file_name"="cmqt_kidney_function",
+    "float_message"=""
+  ),
+  list(
+    "dataset_name"="Hematology",
+    "data_file_name"="cmqt_hematology",
+    "float_message"=""
+  ),
+  list(
+    "dataset_name"="Flags",
+    "data_file_name"="cmqt_flags",
+    "float_message"=""
+  ),
+  list(
+    "dataset_name"="Anthropometry",
+    "data_file_name"="cmqt_anthropometry",
     "float_message"=""
   )
   # list(

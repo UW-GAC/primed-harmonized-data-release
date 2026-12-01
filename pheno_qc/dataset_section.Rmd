@@ -38,6 +38,20 @@ assertthat::assert_that(df.qa %>% filter(n>1) %>% nrow() == 0)
 df.temp.data_type <- df.data_type %>% 
   filter(table == data_file_name)
 
+# Make sure all data types are in the expected type
+assertthat::assert_that(
+  all(
+    df.temp.data_type$data_type %in% c("string", "float", "enumeration")
+    )
+  )
+
+# Make sure the only string columns are subject_id or visit
+assertthat::assert_that(
+  all(
+    df.temp.data_type %>% filter(data_type == "string") %>% pull(column) %in% c("subject_id", "visit")
+  )
+)
+
 vars.float <- df.temp.data_type %>% 
   filter(data_type == "float") %>% 
   pull(column)
