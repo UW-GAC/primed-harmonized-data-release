@@ -117,10 +117,22 @@ display_float_plots(
 #### Enumeration variables
 
 ```{r}
-display_enumeration_plots(
+results.enum <- display_enumeration_plots(
   vars.enumeration=vars.enumeration,
   df=df.temp
 )
+
+if (results.enum[["display_string"]] == F){
+  knitr::knit_print(results.enum[["tab"]])
+} else{
+  results.enum[["tab"]]
+}
+```
+
+```{r}
+if (results.enum[["display_string"]] == F){
+  print(results.enum[["p"]])
+}
 ```
 
 #### Missingness check

@@ -186,12 +186,10 @@ display_enumeration_plots <- function(vars.enumeration, df){
           caption=paste0("Counts of values for ", col)
         )
       
-      
-      print(tab)
-      print(p)
+      return(list("tab"=tab, "p"=p, "display_string"=F))
     }
   } else{
-    print("There are no enumeration variables for this domain.")
+    return(list("tab"="There are no enumeration variables for this domain.", "p"="", "display_string"=T))
   }
   
 }
