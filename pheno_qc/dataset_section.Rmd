@@ -103,6 +103,14 @@ df.temp %>%
   )
 ```
 
+```{r}
+display_missingness(
+  vars.enumeration=vars.enumeration,
+  vars.float=vars.float,
+  df=df.temp
+)
+```
+
 #### Float variables
 
 ```{r}
@@ -135,15 +143,6 @@ if (results.enum[["display_string"]] == F){
 }
 ```
 
-#### Missingness check
-
-```{r}
-display_missingness(
-  vars.enumeration=vars.enumeration,
-  vars.float=vars.float,
-  df=df.temp
-)
-```
 
 #### Domain-specific checks
 
