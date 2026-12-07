@@ -98,7 +98,14 @@ df.data_type <- df.json$tables %>%
       )
   )
 
-df.subject <- stack_subject_table() %>% 
+df.subject <- read.csv(
+  file.path(
+    "data",
+    "out",
+    "stacked_tables",
+    "subject.csv"
+    )
+  ) %>% 
   mutate(
     study_id = paste0(study_nickname, "_", consent_code)
   )
