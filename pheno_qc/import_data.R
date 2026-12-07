@@ -15,6 +15,7 @@ df.invt <- avtable("phenotype_inventory")
 # Get list of domains
 list.domains <- df.invt %>% pull(domain) %>% unique()
 # Get all stacked tables
+# Note: this step takes ~8 minutes to complete
 for (domain_str in list.domains){
   print(domain_str)
   download_domain(domain_str=domain_str)
@@ -23,8 +24,6 @@ for (domain_str in list.domains){
 download_subject_table(df.invt)
 
 df.subject <- stack_subject_table()
-
-# todo: might want to force age_at_obs to numeric type
 
 # bucket_path.html <- file.path(
 #   avstorage(
