@@ -5,7 +5,6 @@ library(tidyr)
 library(stringr)
 library(ggplot2)
 library(purrr)
-library(readr)
 source("utils/helpers.R")
 
 # Get inventory
@@ -15,7 +14,6 @@ df.invt <- avtable("phenotype_inventory")
 
 # Get list of domains
 list.domains <- df.invt %>% pull(domain) %>% unique()
-
 # Get all stacked tables
 for (domain_str in list.domains){
   print(domain_str)
