@@ -86,10 +86,19 @@ download_domain <- function(domain_str){
   
   for (file.domain in list.files){
     print(file.domain[1])
-    AnVILGCP::avcopy(
-      file.domain[[2]],
-      file.path(download_folder, paste0(file.domain[[1]], ".tsv"))
-    )
+    
+    if (
+      # note: there are two files for diabates and ARIC HMB-IRB
+      # So we will hardcode skipping over the file that is the older version of the file
+      file.domain[[1]] != "PRIMED_ARIC_DBGAP_PHS000280_V8_P2_HMB-IRB_622995f7ae494060" &
+      domain_str == "diabetes_diabetes"
+      ){
+      AnVILGCP::avcopy(
+        file.domain[[2]],
+        file.path(download_folder, paste0(file.domain[[1]], ".tsv"))
+      )
+    }
+    
   }
   
   files <- list.files(
@@ -197,37 +206,32 @@ display_enumeration_plots <- function(vars.enumeration, df){
 display_missingness <- function(vars.enumeration, vars.float, df){
   if (length(c(vars.enumeration, vars.float)) != 0){
     
-    df <- df %>% 
+    df.temp <- df %>% 
+      pivot_longer(
+        cols = all_of(c(vars.total)),
+        names_to = "column",
+        values_to = "value"
+      ) %>%
       mutate(
-        across(
-          all_of(c(vars.enumeration, vars.float)),
-          ~ is.na(.x),
-          .names = "{.col}_missing"
-        )
+        value_missing = is.na(value)
       )
-    for (col in c(vars.enumeration, vars.float)){
-      col <- paste(col, "missing", sep="_")
-      
-      p <- df %>% 
-        mutate(
-          "{col}" := factor(.data[[col]])
-        ) %>%
-        ggplot(aes(x = study_id, fill = .data[[col]])) +
-        geom_bar(position = "fill") +
-        scale_y_continuous(labels = scales::percent) +
-        labs(
-          x = "Data Source",
-          y = "Proportion",
-          fill = col,
-          title=col
-        ) +
-        theme(
-          axis.text.x = element_text(angle = 45, hjust = 1)
-        )
-      
-      print(p)
-    }
-  } else{
+    
+    p <- df.temp %>% 
+      ggplot(aes(x = study_id, fill = value_missing)) +
+      geom_bar(position = "fill") +
+      scale_y_continuous(labels = scales::percent) +
+      labs(
+        x = "Data Source",
+        y = "Proportion",
+        fill = "Missing=true",
+        title="Missingness by column"
+      ) +
+      facet_wrap(~column) +
+      theme(
+        axis.text.x = element_text(angle = 45, hjust = 1)
+      )
+    print(p)
+    } else{
     print("There are no enumeration or float variables for this domain.")
   }
 }
