@@ -95,13 +95,15 @@ df.data_type <- df.json$tables %>%
       "ldl_emerge_1",
       "cad_emerge_1",
       "cad_emerge_mod_1"
-      ) 
+      )
   )
 
 df.subject <- stack_subject_table() %>% 
   mutate(
     study_id = paste0(study_nickname, "_", consent_code)
   )
+# todo: only import datasets with "DBGAP" in the workspace name
+# todo: for now, can extract PHS from the workspace name
 ```
 
 
@@ -152,6 +154,14 @@ list.datasets <- list(
   #   "data_file_name"="diabetes_diabetes",
   #   "float_message"=""
   # )
+)
+
+list.datasets <- list(
+  list(
+    "dataset_name"="Blood pressure",
+    "data_file_name"="cmqt_blood_pressure",
+    "float_message"="Note that one dataset (PRIMED_CHS_DBGAP_PHS000287_V7_P1_DS-CVD-MDS_42905ed075a4b6ea.tsv) has only one data point, so it was not displayed in these plots."
+  )
 )
 ```
 
