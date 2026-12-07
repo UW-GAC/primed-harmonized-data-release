@@ -64,7 +64,7 @@ download_subject_table <- function(df.invt){
 }
 
 download_domain <- function(domain_str){
-  
+
   df.domain.invnt <- avtable("phenotype_inventory") %>% 
     filter(grepl(domain_str, domain))
   
