@@ -26,15 +26,15 @@ df.subject <- stack_subject_table()
 
 # todo: might want to force age_at_obs to numeric type
 
-bucket_path.html <- file.path(
-  avstorage(
-    namespace="primed-analysis", 
-    name="PRIMED_ANALYSIS_pheno-release-prep"
-    ),
-  "pheno_qc",
-  "20261130_qc_checks.html"
-  )
-
-avcopy("qc_checks.html", bucket_path.html)
-
+# bucket_path.html <- file.path(
+#   avstorage(
+#     namespace="primed-analysis", 
+#     name="PRIMED_ANALYSIS_pheno-release-prep"
+#     ),
+#   "pheno_qc",
+#   "20261130_qc_checks.html"
+#   )
+# 
+# avcopy("qc_checks.html", bucket_path.html)
+# 
 
