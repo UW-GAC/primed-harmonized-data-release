@@ -78,7 +78,7 @@ df.temp.data_type %>%
 
 #### Compare columns included
 
-In this section, we compare columns in the data model to the columns in the imported data.
+In this section, we compare columns in the data model to the columns in the imported data. If columns are in the data model but not in the imported data, they will be included in the table in missingness review, but excluded from all other data quality checks. If columns are in the imported data but not the data model, they will not be included in any of the data quality checks.
 
 ```{r}
 
