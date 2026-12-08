@@ -1,6 +1,8 @@
 
 ### `r dataset_name`
 
+#### Overall review
+
 ```{r, include=FALSE}
 df.temp <- read.csv(
   file.path(
@@ -76,9 +78,8 @@ df.temp.data_type %>%
 
 ```
 
-#### Compare columns included
 
-In this section, we compare columns in the data model to the columns in the imported data. If columns are in the data model but not in the imported data (or vice versa), they will be included in the table in missingness review, but excluded from all other data quality checks.
+Below, we compare columns in the data model to the columns in the imported data. If columns are in the data model but not in the imported data (or vice versa), they will be included in the table reporting overall counts (also included in the Overall section), but excluded from all other data quality checks.
 
 ```{r}
 
@@ -147,8 +148,6 @@ vars.enumeration <- df.temp.data_type %>%
 vars.total <- c(vars.float, vars.enumeration)
 ```
 
-#### Missingness review
-
 ```{r}
 df.temp.summary <- df.temp %>%
   mutate(
@@ -196,6 +195,8 @@ df.temp.summary %>%
     fixed_thead = TRUE
   )
 ```
+
+#### Missingness review
 
 ```{r}
 display_missingness(
