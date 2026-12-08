@@ -70,7 +70,7 @@ df.temp.data_type %>%
   mutate(across(everything(), ~ replace_na(as.character(.x), ""))) %>%
   mutate(across(everything(), ~ gsub("NULL", "", .x))) %>%
   # mutate(url = paste0("[URL](", url, ")")) %>% 
-  knitr::kable(
+  kable(
     caption=paste0("Data model for ", data_file_name)
   )
 
@@ -126,7 +126,7 @@ df.temp.cols %>%
     "In data model"="data_model",
     "In imported data"="imported_data"
   ) %>% 
-  knitr::kable(caption="Summary of which columns are included")
+  kable(caption="Summary of which columns are included")
 ```
 
 ```{r}
@@ -150,28 +150,50 @@ vars.total <- c(vars.float, vars.enumeration)
 #### Missingness review
 
 ```{r}
-df.temp %>%
+df.temp.summary <- df.temp %>%
   mutate(
-    # Create empty columns for columns in data model but not in the data frame
     !!!setNames(
-      rep(
-        list(NA),
-        length(list.temp.in_data_model)
-        ),
+      rep(list(NA), length(list.temp.in_data_model)),
       list.temp.in_data_model
-      )
-    ) %>%
-  group_by(study_id) %>% 
+    )
+  ) %>%
+  group_by(study_id) %>%
   summarize(
     N = n(),
-    `Unique # of subjects` = length(unique(subject_id)),
+    `Unique # of subjects` = n_distinct(subject_id),
     across(
       all_of(c(vars.total, list.temp.in_data_model, list.temp.in_imported_data)),
       ~ sum(!is.na(.x))
+    ),
+    .groups = "drop"
+  )
+
+df.temp.summary <- df.temp.summary %>%
+  bind_rows(
+    df.temp.summary %>%
+      summarize(
+        study_id = "Total",
+        across(where(is.numeric), sum)
       )
-  ) %>% 
-  knitr::kable(
+  )
+
+df.temp.summary %>% 
+  kable(
+    format = "html",
     caption="Count of non-missing values"
+    ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover"),
+    full_width = FALSE
+  ) %>%
+  column_spec(
+    1,
+    extra_css = "position: sticky; left: 0; background-color: white; z-index: 2;"
+  ) %>%
+  scroll_box(
+    width = "100%",
+    height = "400px",
+    fixed_thead = TRUE
   )
 ```
 
@@ -203,7 +225,7 @@ results.enum <- display_enumeration_plots(
 )
 
 if (results.enum[["display_string"]] == F){
-  knitr::knit_print(results.enum[["tab"]])
+  knit_print(results.enum[["tab"]])
 } else{
   results.enum[["tab"]]
 }
