@@ -78,7 +78,7 @@ df.temp.data_type %>%
 
 #### Compare columns included
 
-In this section, we compare columns in the data model to the columns in the imported data. If columns are in the data model but not in the imported data, they will be included in the table in missingness review, but excluded from all other data quality checks. If columns are in the imported data but not the data model, they will not be included in any of the data quality checks.
+In this section, we compare columns in the data model to the columns in the imported data. If columns are in the data model but not in the imported data (or vice versa), they will be included in the table in missingness review, but excluded from all other data quality checks.
 
 ```{r}
 
@@ -114,6 +114,10 @@ df.temp.cols <- df.temp.data_type %>%
 
 list.temp.in_data_model <- df.temp.cols %>% 
   filter(data_model & !imported_data) %>% 
+  pull(column)
+
+list.temp.in_imported_data <- df.temp.cols %>% 
+  filter(!data_model & imported_data) %>% 
   pull(column)
 
 df.temp.cols %>% 
@@ -162,7 +166,7 @@ df.temp %>%
     N = n(),
     `Unique # of subjects` = length(unique(subject_id)),
     across(
-      all_of(c(vars.total, list.temp.in_data_model)),
+      all_of(c(vars.total, list.temp.in_data_model, list.temp.in_imported_data)),
       ~ sum(!is.na(.x))
       )
   ) %>% 
