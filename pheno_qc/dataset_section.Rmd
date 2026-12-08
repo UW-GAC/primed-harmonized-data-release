@@ -52,16 +52,6 @@ assertthat::assert_that(
     df.temp.data_type %>% filter(data_type == "string") %>% pull(column) %in% c("subject_id", "visit")
   )
 )
-
-vars.float <- df.temp.data_type %>% 
-  filter(data_type == "float") %>% 
-  pull(column)
-
-vars.enumeration <- df.temp.data_type %>%
-  filter(data_type == "enumeration") %>%
-  pull(column)
-
-vars.total <- c(vars.float, vars.enumeration)
 ```
 
 ```{r}
@@ -120,7 +110,11 @@ df.temp.cols <- df.temp.data_type %>%
     data_model=replace_na(data_model, F),
     imported_data=replace_na(imported_data, F)
   ) %>% 
-  arrange(data_model, imported_data) 
+  arrange(data_model, imported_data)
+
+list.temp.in_data_model <- df.temp.cols %>% 
+  filter(data_model & !imported_data) %>% 
+  pull(column)
 
 df.temp.cols %>% 
   rename(
@@ -131,16 +125,44 @@ df.temp.cols %>%
   knitr::kable(caption="Summary of which columns are included")
 ```
 
+```{r}
+vars.float <- df.temp.data_type %>% 
+  filter(
+    data_type == "float" &
+      !column %in% list.temp.in_data_model
+    ) %>% 
+  pull(column)
+
+vars.enumeration <- df.temp.data_type %>%
+  filter(
+    data_type == "enumeration" &
+      !column %in% list.temp.in_data_model
+    ) %>%
+  pull(column)
+
+vars.total <- c(vars.float, vars.enumeration)
+```
+
 #### Missingness review
 
 ```{r}
-df.temp %>% 
+df.temp %>%
+  mutate(
+    # Create empty columns for columns in data model but not in the data frame
+    !!!setNames(
+      rep(
+        list(NA),
+        length(list.temp.in_data_model)
+        ),
+      list.temp.in_data_model
+      )
+    ) %>%
   group_by(study_id) %>% 
   summarize(
     N = n(),
     `Unique # of subjects` = length(unique(subject_id)),
     across(
-      all_of(vars.total),
+      all_of(c(vars.total, list.temp.in_data_model)),
       ~ sum(!is.na(.x))
       )
   ) %>% 
