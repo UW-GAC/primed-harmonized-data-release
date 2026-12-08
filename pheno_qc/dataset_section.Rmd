@@ -10,6 +10,7 @@ df.temp <- read.csv(
   )
 
 df.temp <- df.temp %>% 
+  rename("file_name"="study_id") %>%
   mutate(
     workspace_name = str_remove(file_name, "_[[:alnum:]]+\\.tsv$"),
     subject_id = as.character(subject_id)
