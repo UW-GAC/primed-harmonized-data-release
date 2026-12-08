@@ -86,6 +86,51 @@ df.temp.data_type %>%
 
 ```
 
+#### Compare columns included
+
+In this section, we compare columns in the data model to the columns in the imported data.
+
+```{r}
+
+df.temp.cols <- df.temp.data_type %>%
+  select(column) %>% 
+  mutate(
+    data_model=T
+  ) %>% 
+  full_join(
+    data.frame("column"=df.temp %>% names()) %>% 
+      mutate(imported_data=T) %>% 
+      filter(
+        ! column %in% c(
+          "file_name",
+          "workspace_name",
+          "dbgap_submission",
+          "reported_sex",
+          "dbgap_study_id",
+          "consent_code",
+          "study_nickname",
+          "dbgap_subject_id",
+          "workspace_namespace",
+          "study_id"
+          )
+        ),
+    by="column"
+  ) %>% 
+  mutate(
+    data_model=replace_na(data_model, F),
+    imported_data=replace_na(imported_data, F)
+  ) %>% 
+  arrange(data_model, imported_data) 
+
+df.temp.cols %>% 
+  rename(
+    "Column name"="column",
+    "In data model"="data_model",
+    "In imported data"="imported_data"
+  ) %>% 
+  knitr::kable(caption="Summary of which columns are included")
+```
+
 #### Missingness review
 
 ```{r}
