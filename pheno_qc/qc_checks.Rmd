@@ -51,14 +51,6 @@ commit_hash <- commits[[1]]$sha
 dt.today <- format(Sys.Date(), "%Y-%m-%d")
 ```
 
-## Introduction
-
-This file contains the output for data checks done on harmonized phenotype data. Data importing and stacking happens in `import_data.R`.
-
-This report was generated on `r dt.today` using the data model [found here](`r url.display`). The Git hash associated with the data model at the time this report was generated is `r commit_hash`.
-
-## Data checks
-
 ```{r process data types}
 df.json <- fromJSON(url.json) 
 
@@ -104,10 +96,36 @@ df.subject <- read.csv(
   mutate(
     study_id = paste0(study_nickname, "_", consent_code)
   )
-# todo: only import datasets with "DBGAP" in the workspace name
-# todo: for now, can extract PHS from the workspace name
 ```
 
+## Introduction
+
+This file contains the output for data checks done on harmonized phenotype data. Data importing and stacking happens in `import_data.R`.
+
+This report was generated on `r dt.today` using the data model [found here](`r url.display`). The Git hash associated with the data model at the time this report was generated is `r commit_hash`.
+
+Throughout the report, we refer to `study_id`. This is a combination of the study and the consent group (e.g., "MESA_HMB-NPU" or "MESA_HMB"). Below, we display a table mapping each `study_id` to their corresponding PHS.
+
+```{r}
+df.subject %>% 
+  select(
+    study_id, workspace_name
+  ) %>% 
+  mutate(
+    PHS = gsub("PHS", "", str_extract(workspace_name, "PHS[^_]*")),
+  ) %>% 
+  select(study_id, PHS) %>%
+  group_by(PHS) %>% 
+  summarize(
+    `study_ids` = paste(unique(study_id), collapse = ", "),
+    .groups = "drop"
+  ) %>% 
+  kable(
+    caption="Map of PHS to unique study_id values"
+  )
+```
+
+## Data checks
 
 ```{r init datasets}
 list.datasets <- list(
