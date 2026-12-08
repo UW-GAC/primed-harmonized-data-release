@@ -21,6 +21,8 @@ library(purrr)
 library(readr)
 library(stringr)
 library(httr2)
+library(knitr)
+library(kableExtra)
 source("utils/helpers.R")
 ```
 
