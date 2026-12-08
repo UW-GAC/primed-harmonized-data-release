@@ -244,7 +244,8 @@ display_missingness <- function(vars.enumeration, vars.float, df){
       pivot_longer(
         cols = all_of(c(vars.total)),
         names_to = "column",
-        values_to = "value"
+        values_to = "value",
+        values_transform=as.character
       ) %>%
       mutate(
         value_missing = is.na(value)
