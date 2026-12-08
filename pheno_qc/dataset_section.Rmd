@@ -73,7 +73,16 @@ df.temp.data_type %>%
   mutate(across(everything(), ~ gsub("NULL", "", .x))) %>%
   # mutate(url = paste0("[URL](", url, ")")) %>% 
   kable(
-    caption=paste0("Data model for ", data_file_name)
+    caption=paste0("Data model for ", data_file_name),
+    format.args = list(big.mark = ",", scientific = FALSE)
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover"),
+    full_width = FALSE
+  ) %>%
+  scroll_box(
+    width = "800px",
+    height = "400px"
   )
 
 ```
@@ -179,7 +188,8 @@ df.temp.summary <- df.temp.summary %>%
 df.temp.summary %>% 
   kable(
     format = "html",
-    caption="Count of non-missing values"
+    caption="Count of non-missing values",
+    format.args = list(big.mark = ",", scientific = FALSE)
     ) %>%
   kable_styling(
     bootstrap_options = c("striped", "hover"),
