@@ -251,4 +251,19 @@ if (results.enum[["display_string"]] == F){
 
 #### Domain-specific checks
 
-To be implemented in next iteration.
+```{r, results='asis', echo=FALSE}
+domain_checks <- file.path(
+  "domain_specific_checks",
+  paste0(data_file_name, ".Rmd")
+)
+if (file.exists(domain_checks)) {
+  cat(knitr::knit_child(
+    domain_checks,
+    envir = environment(),
+    quiet = TRUE
+    )
+    )
+  } else{
+    cat("To be implemented in next iteration.")
+    }
+```

@@ -1,0 +1,64 @@
+
+First, we display an example of what the data looks like:
+
+```{r}
+# check file_name and df passed in 
+df.temp %>% 
+  head(5) %>% 
+  kable() %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover"),
+    full_width = FALSE
+  ) %>%
+  scroll_box(
+    width = "800px",
+    height = "350px"
+  )
+```
+
+```{r}
+# Check for systolic blood pressure < diastolic blood pressure (binary)
+this_table <- df.temp %>%
+  filter(
+    ! is.na(systolic_bp_1) & ! is.na(diastolic_bp_1)
+  ) %>%
+  mutate(
+    bp_consistency = systolic_bp_1 > diastolic_bp_1
+  )
+```
+
+
+In this section, we run data-specific checks for the blood pressure domain. The is one data-specific check for this domain:
+- Systolic BP should be greater than diastolic BP
+
+Below, we display counts by `study_id`. We count the number of rows associated with `study_id`, as well as how many of those rows failed the data check.
+  
+```{r}
+this_table %>% 
+  group_by(study_id) %>% 
+  summarize(
+    `N rows ` = n(),
+    `N failing QC` = sum(bp_consistency == F)
+  ) %>% 
+  arrange(-`N failing QC`) %>% 
+  kable(
+    caption="Checking for rows where systolic < diastolic",
+    format.args = list(big.mark = ",", scientific = FALSE)
+    )
+```
+  
+```{r}
+this_table %>% 
+  ggplot(aes(fill=bp_consistency, x=study_id)) +
+  geom_bar(position = "fill") +
+      scale_y_continuous(labels = scales::percent) +
+      labs(
+        x = "Data Source",
+        y = "Proportion",
+        fill = "Passes quality check",
+        title="Confirming systolic > diastolic"
+      ) +
+      theme(
+        axis.text.x = element_text(angle = 45, hjust = 1)
+      )
+```
