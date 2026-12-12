@@ -112,14 +112,16 @@ df.subject %>%
     study_id, workspace_name
   ) %>% 
   mutate(
-    PHS = gsub("PHS", "", str_extract(workspace_name, "PHS[^_]*")),
+    PHS = str_extract(workspace_name, "PHS[^_]*"),
   ) %>% 
   select(study_id, PHS) %>%
-  group_by(PHS) %>% 
+  group_by(study_id) %>% 
   summarize(
-    `study_ids` = paste(unique(study_id), collapse = ", "),
+    `Source study accession` = paste(unique(PHS), collapse = ", "),
     .groups = "drop"
   ) %>% 
+  arrange(study_id) %>%
+  rename("Study ID"="study_id") %>% 
   kable(
     caption="Map of PHS to unique study_id values"
   )
