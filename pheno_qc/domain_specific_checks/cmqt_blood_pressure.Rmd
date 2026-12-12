@@ -1,20 +1,4 @@
 
-First, we display an example of what the data looks like:
-
-```{r}
-# check file_name and df passed in 
-df.temp %>% 
-  head(5) %>% 
-  kable() %>%
-  kable_styling(
-    bootstrap_options = c("striped", "hover"),
-    full_width = FALSE
-  ) %>%
-  scroll_box(
-    width = "800px",
-    height = "350px"
-  )
-```
 
 ```{r}
 # Check for systolic blood pressure < diastolic blood pressure (binary)
