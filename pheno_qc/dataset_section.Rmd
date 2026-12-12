@@ -236,9 +236,9 @@ results.enum <- display_enumeration_plots(
 )
 
 if (results.enum[["display_string"]] == F){
-  cat(results.enum[["tab"]])
+  knit_print(results.enum[["tab"]])
 } else{
-  results.enum[["tab"]]
+  cat(results.enum[["tab"]])
 }
 ```
 
