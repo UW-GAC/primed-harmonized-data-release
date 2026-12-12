@@ -224,7 +224,19 @@ display_enumeration_plots <- function(vars.enumeration, df){
           id_cols=study_id,
           names_from=all_of(col),
           values_from=n
-          ) %>%
+          )
+      
+      tab.summary <- tab %>%
+        bind_rows(
+          tab %>%
+            ungroup() %>%
+            summarize(
+              study_id = "Total",
+              across(where(is.numeric), \(x) sum(x, na.rm = TRUE))
+            )
+        )
+      
+      tab <-  tab.summary %>%
         knitr::kable(
           caption=paste0("Counts of values for ", col)
         )
