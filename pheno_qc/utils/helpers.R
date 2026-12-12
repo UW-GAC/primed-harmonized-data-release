@@ -238,7 +238,8 @@ display_enumeration_plots <- function(vars.enumeration, df){
       
       tab <-  tab.summary %>%
         knitr::kable(
-          caption=paste0("Counts of values for ", col)
+          caption=paste0("Counts of values for ", col),
+          format.args = list(big.mark = ",", scientific = FALSE)
         )
       
       return(list("tab"=tab, "p"=p, "display_string"=F))
