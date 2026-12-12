@@ -218,7 +218,7 @@ display_missingness(
 
 #### Float variables
 
-```{r}
+```{r, results="asis"}
 display_float_plots(
   vars.float=vars.float,
   df=df.temp
@@ -229,14 +229,14 @@ display_float_plots(
 
 #### Enumeration variables
 
-```{r}
+```{r, results="asis"}
 results.enum <- display_enumeration_plots(
   vars.enumeration=vars.enumeration,
   df=df.temp
 )
 
 if (results.enum[["display_string"]] == F){
-  knit_print(results.enum[["tab"]])
+  cat(results.enum[["tab"]])
 } else{
   results.enum[["tab"]]
 }
